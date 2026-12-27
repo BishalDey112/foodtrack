@@ -11,7 +11,7 @@ import type { MealType } from '../types/diary'
 import { useCloudRefreshVersion, useCloudSync } from '../components/CloudSyncGate'
 import { customFoodToCloud } from '../services/sync/mappers'
 
-export default function FoodDatabase({ onAddToDiary, title = 'Food database' }: { onAddToDiary: (food: Food, meal: MealType, quantityGrams: number) => Promise<void>; title?: 'Add food' | 'Food database' }) {
+export default function FoodDatabase({ onAddToDiary, title = 'Food database' }: { onAddToDiary: (food: Food, meal: MealType, quantityGrams: number, date: string) => Promise<void>; title?: 'Add food' | 'Food database' }) {
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<FoodFilter>('All')
   const [customFoods, setCustomFoods] = useState<CustomFood[]>(loadCustomFoods)
@@ -48,7 +48,7 @@ export default function FoodDatabase({ onAddToDiary, title = 'Food database' }: 
         <FoodFilters selected={selectedCategory} onSelect={(category) => { setSelectedCategory(category); setSelectedFood(null) }} counts={counts} />
       </section>
 
-      {selectedFood ? <div className="mt-5"><FoodCalculator key={selectedFood.id} food={selectedFood} onBack={() => setSelectedFood(null)} onAddToDiary={(meal, quantityGrams) => onAddToDiary(selectedFood, meal, quantityGrams)} /></div> : <section className="mt-5" aria-labelledby="results-heading">
+      {selectedFood ? <div className="mt-5"><FoodCalculator key={selectedFood.id} food={selectedFood} onBack={() => setSelectedFood(null)} onAddToDiary={(meal, quantityGrams, date) => onAddToDiary(selectedFood, meal, quantityGrams, date)} /></div> : <section className="mt-5" aria-labelledby="results-heading">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="results-heading" className="text-sm font-semibold text-ink">{selectedCategory === 'All' ? 'All foods' : selectedCategory}</h2>
           <span className="text-xs text-muted">{results.length} {results.length === 1 ? 'food' : 'foods'}</span>

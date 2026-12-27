@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import type { Food } from '../../types/food'
 import { calculateNutrition, parseQuantityGrams } from '../../services/nutritionCalculator'
 import { mealTypes, type MealType } from '../../types/diary'
+import { getLocalDateKey, isLocalDateKey } from '../../services/dateService'
 
-type FoodCalculatorProps = { food: Food; onBack: () => void; onAddToDiary: (meal: MealType, quantityGrams: number) => void | Promise<void> }
+type FoodCalculatorProps = { food: Food; onBack: () => void; onAddToDiary: (meal: MealType, quantityGrams: number, date: string) => void | Promise<void> }
 const quickQuantities = [50, 100, 150, 200, 250]
 
 function displayAmount(value: number, maximumFractionDigits = 1): string {
@@ -13,6 +14,8 @@ function displayAmount(value: number, maximumFractionDigits = 1): string {
 export default function FoodCalculator({ food, onBack, onAddToDiary }: FoodCalculatorProps) {
   const [quantityText, setQuantityText] = useState(String(food.defaultServing.grams))
   const [meal, setMeal] = useState<MealType | ''>('')
+  const [date, setDate] = useState(() => getLocalDateKey(new Date()))
+  const [dateError, setDateError] = useState('')
   const [mealError, setMealError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -29,13 +32,18 @@ export default function FoodCalculator({ food, onBack, onAddToDiary }: FoodCalcu
       return
     }
     setMealError('')
+    if (!isLocalDateKey(date)) {
+      setDateError('Choose a valid diary date.')
+      return
+    }
+    setDateError('')
     if (parsed.value === null || submissionLock.current) return
 
     submissionLock.current = true
     setIsSaving(true)
     try {
-      await onAddToDiary(meal, parsed.value)
-      setConfirmation(`${food.name} added to ${meal}.`)
+      await onAddToDiary(meal, parsed.value, date)
+      setConfirmation(`${food.name} added to ${meal} on ${date}.`)
     } catch (cause) {
       setSaveError(cause instanceof Error ? cause.message : 'The food could not be added. Please try again.')
     } finally {
@@ -91,8 +99,13 @@ export default function FoodCalculator({ food, onBack, onAddToDiary }: FoodCalcu
           {mealTypes.map((mealType) => <option key={mealType} value={mealType}>{mealType}</option>)}
         </select>
       </div>
+      <div className="meal-choice-block">
+        <label htmlFor="diary-entry-date">Diary date</label>
+        <input id="diary-entry-date" type="date" value={date} aria-invalid={Boolean(dateError)} aria-describedby={dateError ? 'diary-date-error' : undefined} onChange={(event) => { setDate(event.currentTarget.value); setDateError(''); setConfirmation('') }} />
+      </div>
       <button type="button" className="button-primary diary-add-button" disabled={isSaving || parsed.value === null} onClick={addToDiary}>{isSaving ? 'Adding…' : 'Add to diary'}</button>
       {mealError && <p id="meal-choice-error" className="quantity-error" role="alert">{mealError}</p>}
+      {dateError && <p id="diary-date-error" className="quantity-error" role="alert">{dateError}</p>}
       {saveError && <p className="quantity-error" role="alert">{saveError}</p>}
       {confirmation && <p className="diary-confirmation" role="status">{confirmation}</p>}
     </section>

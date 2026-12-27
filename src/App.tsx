@@ -202,9 +202,9 @@ function App() {
     return () => window.removeEventListener('foodtrack:cloud-refresh', refreshLocalViews)
   }, [todayKey])
 
-  async function handleAddToDiary(food: Food, meal: MealType, quantityGrams: number): Promise<void> {
-    const entry = addFoodToDiary(food, meal, quantityGrams, todayKey)
-    setTodayEntries(getDiaryEntries(todayKey))
+  async function handleAddToDiary(food: Food, meal: MealType, quantityGrams: number, date: string): Promise<void> {
+    const entry = addFoodToDiary(food, meal, quantityGrams, date)
+    if (date === todayKey) setTodayEntries(getDiaryEntries(todayKey))
     await cloudSync.queueUpsert('diary_entries', entry.id, diaryEntryToCloud(entry))
   }
 

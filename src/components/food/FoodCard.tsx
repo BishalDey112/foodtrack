@@ -9,6 +9,9 @@ export default function FoodCard({ food, onSelect }: { food: Food; onSelect: (fo
     <p className="food-preparation">{food.preparationMethod}</p>
     <p className="food-serving">Typical serving: {food.defaultServing.grams} g</p>
     <details className="food-source"><summary>Nutrition reference</summary><p>{food.nutritionReference.url ? <><a href={food.nutritionReference.url} target="_blank" rel="noreferrer">{food.nutritionReference.name}</a> · </> : <>{food.nutritionReference.name} · </>}{food.nutritionReference.note}</p></details>
-    <button type="button" className="food-card-action" onClick={() => onSelect(food)}>Calculate nutrition <span aria-hidden="true">→</span></button>
+    <div className="food-card-actions">
+      <button type="button" className="food-card-action" onClick={() => onSelect(food)}>Calculate nutrition <span aria-hidden="true">→</span></button>
+      <button type="button" className="food-card-quick-add" onClick={() => onSelect(food)} aria-label={`Quick add ${food.name}`} title={`Add ${food.name} to a diary meal`}><span aria-hidden="true">+</span></button>
+    </div>
   </article>
 }
