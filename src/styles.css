@@ -688,10 +688,8 @@ html[data-theme="dark"] .auth-community-link { color: #83d0b1; }
 .topbar-theme-toggle, .topbar-pwa-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; border: 1px solid #e2e6de; border-radius: 9px; padding: 0 9px; color: #596d53; background: #fff; cursor: pointer; font-size: 10px; font-weight: 600; white-space: nowrap; }
 .topbar-theme-toggle:hover, .topbar-pwa-button:hover { border-color: #b9cbb5; background: #f5f8f3; }
 .pwa-actions { display: flex; align-items: center; gap: 6px; }
-.pwa-update-short { display: none; }
-.topbar-pwa-update { color: #fff; border-color: #5f7e63; background: #66866d; }
 .auth-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-@media (max-width: 520px) { .topbar-theme-toggle span { display: none; } .topbar-theme-toggle, .topbar-pwa-button { min-width: 32px; padding-right: 7px; padding-left: 7px; } .pwa-update-long { display: none; } .pwa-update-short { display: inline; } }
+@media (max-width: 520px) { .topbar-theme-toggle span { display: none; } .topbar-theme-toggle, .topbar-pwa-button { min-width: 32px; padding-right: 7px; padding-left: 7px; } }
 
 html[data-theme="dark"] body,
 html[data-theme="dark"] .app-shell,
@@ -750,7 +748,6 @@ html[data-theme="dark"] .auth-tabs button[aria-pressed="true"] { color: #e3ece2;
 html[data-theme="dark"] .theme-option-active { border-color: #759876; background: #293a2c; }
 html[data-theme="dark"] .topbar-theme-toggle,
 html[data-theme="dark"] .topbar-pwa-button { border-color: #3a463d; color: #d4e6d1; background: #252e28; }
-html[data-theme="dark"] .topbar-pwa-update { border-color: #6f9271; color: #fff; background: #58765b; }
 html[data-theme="dark"] :is(.sync-banner, .sync-banner-offline) { border-color: #354537; color: #c5ddc2; background: #253228; }
 html[data-theme="dark"] :is(.date-step-button, .dialog-close) { border-color: #3a463d; color: #dce5dc; background: #252e28; }
 html[data-theme="dark"] :is(.entry-action-link, .topbar-logout, .sync-retry-button) { color: #b8d7b5; }
