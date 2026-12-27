@@ -8,6 +8,7 @@ import {
   filterCommunityPosts,
   getAnnouncementMotionClass,
   hasCommunityAnnouncements,
+  loadCommunityFeedData,
   listPublicCommunityPosts,
   reportCommunityPost,
   submitCommunityPost,
@@ -27,6 +28,7 @@ function queryChain(result: { data?: unknown; error?: { code?: string; message?:
   chain.select = vi.fn(() => chain)
   chain.order = vi.fn(() => chain)
   chain.limit = vi.fn().mockResolvedValue(result)
+  chain.range = vi.fn().mockResolvedValue(result)
   chain.insert = vi.fn(() => chain)
   chain.single = vi.fn().mockResolvedValue(result)
   chain.delete = vi.fn(() => chain)
@@ -49,7 +51,36 @@ describe('public community feed services', () => {
     await expect(listPublicCommunityPosts()).resolves.toEqual([post])
     expect(mocks.from).toHaveBeenCalledWith('community_posts')
     expect(chain.select).toHaveBeenCalledWith('id,contributor_name,headline,description,category,external_url,created_at')
-    expect(chain.limit).toHaveBeenCalledWith(200)
+    expect(chain.range).toHaveBeenCalledWith(0, 999)
+  })
+
+  it('loads posts for logged-out visitors without calling session or admin APIs', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    mocks.from.mockReturnValue(queryChain({ data: [post], error: null }))
+    await expect(loadCommunityFeedData(false)).resolves.toEqual({ posts: [post], isAdmin: false, reports: [] })
+    expect(mocks.getSession).not.toHaveBeenCalled()
+    expect(mocks.rpc).not.toHaveBeenCalled()
+  })
+
+  it('paginates public posts so the feed is not truncated at the first page', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) => ({ ...post, id: `post-${index}` }))
+    const first = queryChain({ data: firstPage, error: null })
+    const second = queryChain({ data: [post], error: null })
+    mocks.from.mockReturnValueOnce(first).mockReturnValueOnce(second)
+    const result = await listPublicCommunityPosts()
+    expect(result).toHaveLength(1001)
+    expect(first.range).toHaveBeenCalledWith(0, 999)
+    expect(second.range).toHaveBeenCalledWith(1000, 1999)
+  })
+
+  it('loads the same public posts for signed-in regular users and admins', async () => {
+    mocks.from.mockReturnValue(queryChain({ data: [post], error: null }))
+    mocks.rpc.mockResolvedValue({ data: false, error: null })
+    await expect(loadCommunityFeedData(true)).resolves.toEqual({ posts: [post], isAdmin: false, reports: [] })
+
+    mocks.rpc.mockResolvedValue({ data: true, error: null })
+    mocks.from.mockReturnValueOnce(queryChain({ data: [post], error: null })).mockReturnValueOnce(queryChain({ data: [], error: null }))
+    await expect(loadCommunityFeedData(true)).resolves.toEqual({ posts: [post], isAdmin: true, reports: [] })
   })
 
   it('requires login before submitting and associates the post with the current user', async () => {
@@ -62,6 +93,12 @@ describe('public community feed services', () => {
     await submitCommunityPost(input)
     expect(chain.insert).toHaveBeenCalledWith(expect.objectContaining({ contributor_name: 'Asha' }))
     expect(chain.insert.mock.calls[0][0]).not.toHaveProperty('user_id')
+  })
+
+  it('requires login before reporting', async () => {
+    mocks.getSession.mockResolvedValueOnce({ data: { session: null }, error: null })
+    await expect(reportCommunityPost('post-1')).rejects.toThrow(/Sign in/)
+    expect(mocks.from).not.toHaveBeenCalled()
   })
 
   it('prevents unauthorized deletion before a request is made', async () => {

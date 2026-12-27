@@ -3,8 +3,7 @@ import { useAuth } from '../components/AuthGate'
 import {
   deleteCommunityPost,
   filterCommunityPosts,
-  isCommunityAdmin,
-  listPublicCommunityPosts,
+  loadCommunityFeedData,
   listCommunityReports,
   reportCommunityPost,
   submitCommunityPost,
@@ -48,6 +47,7 @@ function CommunityFeedContent({ user }: { user: { user_metadata?: Record<string,
   const [externalUrl, setExternalUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [feedError, setFeedError] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [reportedIds, setReportedIds] = useState<Set<string>>(() => new Set())
@@ -56,26 +56,18 @@ function CommunityFeedContent({ user }: { user: { user_metadata?: Record<string,
   useEffect(() => {
     let active = true
     void (async () => {
-      if (!user) return
       try {
-        const loaded = await listPublicCommunityPosts()
-        if (active) setPosts(loaded)
+        const result = await loadCommunityFeedData(Boolean(user))
+        if (active) {
+          setPosts(result.posts)
+          setIsAdmin(result.isAdmin)
+          setReports(result.reports)
+          if (result.adminError || result.reportsError) setError(result.adminError ?? result.reportsError ?? '')
+        }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : 'The community feed could not be loaded.')
+        if (active) setFeedError(cause instanceof Error ? cause.message : 'The community feed could not be loaded.')
       } finally {
         if (active) setLoading(false)
-      }
-      try {
-        const admin = await isCommunityAdmin()
-        if (active) {
-          setIsAdmin(admin)
-          if (admin) {
-            try { setReports(await listCommunityReports()) }
-            catch (cause) { setError(cause instanceof Error ? cause.message : 'Reports could not be loaded.') }
-          }
-        }
-      } catch {
-        // Public feed remains available if the optional administrator check fails.
       }
     })()
     return () => { active = false }
@@ -154,7 +146,8 @@ function CommunityFeedContent({ user }: { user: { user_metadata?: Record<string,
     {notice && <p className="community-message" role="status">{notice}</p>}
 
     {loading ? <section className="panel community-empty" aria-live="polite">Loading community posts…</section>
-      : visiblePosts.length === 0 ? <section className="panel community-empty"><h2>{posts.length ? 'No matching posts' : 'The community feed is getting started'}</h2><p>{posts.length ? 'Try another headline or category.' : 'Shared food and movement ideas will appear here.'}</p></section>
+      : feedError ? <section className="panel community-empty" role="alert"><h2>Community posts could not be loaded</h2><p>{feedError}</p><p>Check your connection and try reloading this page.</p></section>
+        : visiblePosts.length === 0 ? <section className="panel community-empty"><h2>{posts.length ? 'No matching posts' : 'The community feed is getting started'}</h2><p>{posts.length ? 'Try another headline or category.' : 'Shared food and movement ideas will appear here.'}</p></section>
         : <section className="community-post-grid" aria-label="Community posts">{visiblePosts.map((post) => <article className="panel community-post-card" key={post.id}>
           <div className="community-post-top"><span className={`community-category community-category-${post.category.toLowerCase()}`}>{post.category}</span><time dateTime={post.created_at}>{dateLabel(post.created_at)}</time></div>
           <h2>{post.headline}</h2><p className="community-post-description">{post.description}</p>

@@ -57,12 +57,49 @@ async function currentUserId(): Promise<string> {
   return user.id
 }
 
-export async function listPublicCommunityPosts(): Promise<CommunityPost[]> {
-  const { data, error } = await requireSupabaseClient().from('community_posts')
-    .select('id,contributor_name,headline,description,category,external_url,created_at')
-    .order('created_at', { ascending: false }).limit(200)
-  if (error) throw new Error(error.message)
-  return (data ?? []) as CommunityPost[]
+export async function listPublicCommunityPosts(maxRows?: number): Promise<CommunityPost[]> {
+  const client = requireSupabaseClient()
+  if (maxRows !== undefined) {
+    if (!Number.isInteger(maxRows) || maxRows < 1) throw new Error('Post limit must be a positive whole number.')
+    const { data, error } = await client.from('community_posts')
+      .select('id,contributor_name,headline,description,category,external_url,created_at')
+      .order('created_at', { ascending: false }).limit(maxRows)
+    if (error) throw new Error(error.message)
+    return (data ?? []) as CommunityPost[]
+  }
+  const pageSize = 1000
+  const posts: CommunityPost[] = []
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client.from('community_posts')
+      .select('id,contributor_name,headline,description,category,external_url,created_at')
+      .order('created_at', { ascending: false }).range(offset, offset + pageSize - 1)
+    if (error) throw new Error(error.message)
+    const page = (data ?? []) as CommunityPost[]
+    posts.push(...page)
+    if (page.length < pageSize) return posts
+  }
+}
+
+export interface CommunityFeedLoadResult {
+  posts: CommunityPost[]
+  isAdmin: boolean
+  reports: CommunityReport[]
+  adminError?: string
+  reportsError?: string
+}
+
+export async function loadCommunityFeedData(isAuthenticated: boolean): Promise<CommunityFeedLoadResult> {
+  // Post reads are public. Authentication gates only optional admin/report work.
+  const posts = await listPublicCommunityPosts()
+  if (!isAuthenticated) return { posts, isAdmin: false, reports: [] }
+
+  let isAdmin = false
+  try { isAdmin = await isCommunityAdmin() }
+  catch (cause) { return { posts, isAdmin: false, reports: [], adminError: cause instanceof Error ? cause.message : 'Administrator status could not be checked.' } }
+  if (!isAdmin) return { posts, isAdmin, reports: [] }
+
+  try { return { posts, isAdmin, reports: await listCommunityReports() } }
+  catch (cause) { return { posts, isAdmin, reports: [], reportsError: cause instanceof Error ? cause.message : 'Reports could not be loaded.' } }
 }
 
 export async function submitCommunityPost(input: CommunityPostInput): Promise<CommunityPost> {

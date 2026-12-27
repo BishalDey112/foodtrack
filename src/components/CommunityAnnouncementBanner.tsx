@@ -6,7 +6,7 @@ export default function CommunityAnnouncementBanner({ onOpenFeed }: { onOpenFeed
   const [posts, setPosts] = useState<CommunityPost[]>([])
   useEffect(() => {
     let active = true
-    void listPublicCommunityPosts().then((items) => { if (active) setPosts(items.slice(0, 12)) }).catch(() => { if (active) setPosts([]) })
+    void listPublicCommunityPosts(12).then((items) => { if (active) setPosts(items) }).catch(() => { if (active) setPosts([]) })
     return () => { active = false }
   }, [])
   if (!hasCommunityAnnouncements(posts)) return null

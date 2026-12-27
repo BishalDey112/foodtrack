@@ -127,7 +127,7 @@ supabase/migrations/             # PostgreSQL schema, indexes, trigger, and RLS 
 
 The community feed has a public read-only page at `/community` and an authenticated submission/report flow inside FoodTrack. Posts are plain text; external links are limited to HTTP and HTTPS. Public queries return only post content and the contributor's chosen public display name. They do not return account email addresses or user UUIDs.
 
-Before using the feed, apply `supabase/migrations/20261227000100_foodtrack_community.sql` once in the Supabase Dashboard **SQL Editor**. It creates `community_posts`, `community_reports`, and a locked-down `community_admins` allowlist. The migration does not alter existing FoodTrack tables or RLS policies. Review the migration first; FoodTrack does not execute it automatically.
+Before using the feed, apply `supabase/migrations/20261227000100_foodtrack_community.sql` once in the Supabase Dashboard **SQL Editor**. It grants anonymous SELECT only on public post fields and installs the anonymous/authenticated read policy. No additional SQL migration is needed for the public visibility fix; the prior issue was the frontend skipping its public fetch while signed out. FoodTrack does not execute SQL automatically.
 
 ### Configure the community administrator
 
