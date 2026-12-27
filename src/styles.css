@@ -22,6 +22,12 @@
   --ft-text-muted: #687269;
   --ft-border: #dce4dc;
   --ft-focus: #287863;
+  --ft-diary-secondary: #626c63;
+  --ft-diary-muted: #687269;
+  --ft-diary-action: #38694f;
+  --ft-diary-danger: #9a4238;
+  --ft-diary-track: #e5ebe5;
+  --ft-diary-fill: #527f62;
   color: var(--ft-text-primary);
   background: var(--ft-page);
   font-optical-sizing: auto;
@@ -41,6 +47,12 @@ html[data-theme="dark"] {
   --ft-text-muted: #aab7ac;
   --ft-border: #344137;
   --ft-focus: #a8d8bd;
+  --ft-diary-secondary: #d0dbd1;
+  --ft-diary-muted: #bdc9be;
+  --ft-diary-action: #b6e0c4;
+  --ft-diary-danger: #ffb5a9;
+  --ft-diary-track: #3a463d;
+  --ft-diary-fill: #91c9a6;
   color: var(--ft-text-primary);
   background: var(--ft-page);
 }
@@ -451,6 +463,7 @@ button.nav-item:focus-visible, .filter-chip:focus-visible, .button-primary:focus
   .workout-row-actions .remove-entry-button { margin-left: 0; }
 }
 
+
 /* Public community feed */
 .community-announcement { display: flex; min-width: 0; height: 48px; align-items: center; gap: 12px; overflow: hidden; margin: 16px 0 0; border: 1px solid #d9e9df; border-radius: 13px; padding: 0 13px; color: #225b48; background: linear-gradient(100deg, #e8f5ed, #eef7f5 55%, #f5f5ec); }
 .community-announcement-label { flex: 0 0 auto; border-radius: 999px; padding: 5px 9px; color: #fff; background: #287863; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
@@ -847,3 +860,28 @@ html[data-theme="dark"] .metric-green { color: #b9e3cd; background: #293d32; }
   .settings-card { padding: 18px; }
   .settings-account-details { grid-template-columns: minmax(0, 1fr) minmax(160px, .5fr); }
 }
+
+/* Food Diary: explicit theme-aware colors avoid relying on the broad dark
+   descendant rule, which competes with these component-level text styles. */
+html[data-theme] .app-shell :is(.diary-summary-panel, .meal-section) { color: var(--ft-text-primary); background: var(--ft-surface); border-color: var(--ft-border); }
+html[data-theme] .app-shell :is(.diary-summary-heading, .meal-section-heading, .diary-entry-row, .diary-summary-metrics, .diary-summary-metric, .meal-calorie-breakdown) { border-color: var(--ft-border); }
+html[data-theme] .app-shell :is(.diary-summary-metric > span, .diary-summary-metric small, .meal-calorie-breakdown h3, .meal-calorie-row, .meal-calorie-row strong, .meal-section-heading > strong span, .diary-entry-title > span, .diary-entry-quantity, .diary-entry-nutrients, .diary-storage-note) { color: var(--ft-diary-secondary); }
+html[data-theme] .app-shell :is(.diary-summary-metric > span, .diary-summary-metric small, .meal-calorie-breakdown h3, .meal-calorie-row, .meal-calorie-row strong, .meal-section-heading p, .meal-section-heading > strong span, .diary-entry-title > span, .diary-entry-quantity, .diary-entry-nutrients, .diary-storage-note, .entry-action-link, .remove-entry-button) { font-size: 10px; }
+html[data-theme] .app-shell .meal-section-heading p { color: var(--ft-diary-secondary); }
+html[data-theme] .app-shell :is(.diary-summary-metric strong, .meal-section-heading h2, .meal-section-heading > strong, .diary-entry-title strong, .diary-entry-nutrients b) { color: var(--ft-text-primary); }
+html[data-theme] .app-shell :is(.diary-summary-empty, .meal-empty, .meal-calorie-breakdown) { color: var(--ft-diary-secondary); background: var(--ft-surface-soft); }
+html[data-theme] .app-shell :is(.diary-summary-empty, .meal-calorie-breakdown) { border-color: var(--ft-border); }
+html[data-theme] .app-shell .diary-food-count { color: var(--ft-diary-secondary); background: color-mix(in srgb, var(--ft-surface-soft) 75%, var(--ft-diary-fill)); }
+html[data-theme] .app-shell .meal-calorie-track { background: var(--ft-diary-track); }
+html[data-theme] .app-shell .meal-calorie-track span { background: var(--ft-diary-fill); }
+html[data-theme] .app-shell .diary-date-label { color: var(--ft-diary-secondary); }
+html[data-theme] .app-shell :is(.date-step-button, .entry-edit-controls input) { border-color: var(--ft-border); color: var(--ft-text-primary); background: var(--ft-surface-soft); }
+html[data-theme] .app-shell .date-step-button:hover { border-color: var(--ft-focus); background: var(--ft-surface-soft); }
+html[data-theme] .app-shell .entry-action-link { color: var(--ft-diary-action); }
+html[data-theme] .app-shell .entry-action-link:hover { color: var(--ft-focus); }
+html[data-theme] .app-shell .entry-action-link:disabled { color: var(--ft-diary-muted); cursor: progress; }
+html[data-theme] .app-shell .remove-entry-button { color: var(--ft-diary-danger); }
+html[data-theme] .app-shell .remove-entry-button:hover { color: var(--ft-diary-danger); text-decoration-thickness: 2px; }
+html[data-theme] .app-shell :is(.diary-summary-empty, .meal-empty, .diary-storage-note) { line-height: 1.6; }
+html[data-theme] .app-shell .diary-entry-row { border-bottom-color: var(--ft-border); }
+html[data-theme] .app-shell .entry-edit-error { color: var(--ft-diary-danger); }
