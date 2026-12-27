@@ -433,6 +433,120 @@ button.nav-item:focus-visible, .filter-chip:focus-visible, .button-primary:focus
   .workout-row-date { display: grid; gap: 6px; justify-items: start; }
   .workout-row-actions .remove-entry-button { margin-left: 0; }
 }
+
+/* Public community feed */
+.community-announcement { display: flex; min-width: 0; height: 48px; align-items: center; gap: 12px; overflow: hidden; margin: 16px 0 0; border: 1px solid #d9e9df; border-radius: 13px; padding: 0 13px; color: #225b48; background: linear-gradient(100deg, #e8f5ed, #eef7f5 55%, #f5f5ec); }
+.community-announcement-label { flex: 0 0 auto; border-radius: 999px; padding: 5px 9px; color: #fff; background: #287863; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
+.community-ticker-viewport { min-width: 0; flex: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent); }
+.community-ticker-track { display: flex; width: max-content; }
+.community-ticker-moving { animation: community-scroll 46s linear infinite; }
+.community-ticker-viewport:hover .community-ticker-moving, .community-ticker-viewport:focus-within .community-ticker-moving { animation-play-state: paused; }
+.community-ticker-group { display: flex; flex: 0 0 auto; align-items: center; }
+.community-ticker-group > :is(a, button) { display: inline-flex; align-items: baseline; gap: 7px; margin-right: 50px; border: 0; padding: 0; color: #245f4e; background: transparent; cursor: pointer; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.community-ticker-group > :is(a, button):hover { color: #174837; text-decoration: underline; }
+.community-ticker-group > :is(a, button) span { color: #62766b; font-size: 11px; }
+@keyframes community-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.community-page-heading { padding-bottom: 22px; }
+.community-share-button { min-height: 46px; white-space: nowrap; }
+.community-form-panel { margin-bottom: 16px; }
+.community-form { display: grid; gap: 14px; padding: 16px; }
+.community-form > label, .community-search-label { display: grid; gap: 6px; color: #425148; font-size: 12px; font-weight: 650; }
+.community-form > label > span { display: inline; color: #7b897f; font-size: 10px; font-weight: 450; }
+.community-form input, .community-form select, .community-form textarea, .community-search-label input { width: 100%; min-width: 0; min-height: 42px; border: 1px solid #dce7df; border-radius: 10px; padding: 9px 11px; outline: 0; color: #26362e; background: #fbfdfb; font: inherit; font-size: 13px; font-weight: 450; }
+.community-form textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+.community-form :is(input, select, textarea):focus, .community-search-label input:focus { border-color: #65a58b; box-shadow: 0 0 0 3px #28786320; }
+.community-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid #e9f0eb; padding-top: 13px; }
+.community-form-footer p { max-width: 440px; color: #758278; font-size: 11px; line-height: 1.5; }
+.community-filter-panel { display: grid; gap: 14px; margin: 18px 0 14px; padding: 14px; }
+.community-search-label { max-width: 440px; }
+.community-category-list { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.community-filter { min-height: 36px; flex: 0 0 auto; border: 1px solid #dce8df; border-radius: 999px; padding: 0 12px; color: #526359; background: #fff; cursor: pointer; font-size: 11px; font-weight: 600; }
+.community-filter-active { border-color: #83b99e; color: #205e49; background: #e8f5ed; }
+.community-post-grid { display: grid; gap: 12px; }
+.community-post-card { min-width: 0; padding: 16px; }
+.community-post-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.community-post-top time { color: #748278; font-size: 11px; }
+.community-category { border-radius: 999px; padding: 5px 9px; color: #205f4c; background: #e6f3eb; font-size: 10px; font-weight: 700; }
+.community-category-gym, .community-category-workout { color: #335e79; background: #e8f1f7; }
+.community-category-food { color: #85602b; background: #f8f0df; }
+.community-category-nutrition { color: #66518a; background: #f0eafa; }
+.community-category-general { color: #58665c; background: #edf1ed; }
+.community-post-card h2 { margin-top: 13px; color: #26362e; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+.community-post-description { margin-top: 8px; color: #536158; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-top: 15px; border-top: 1px solid #edf1ed; padding-top: 12px; color: #718077; font-size: 11px; }
+.community-post-footer strong { color: #315844; }
+.community-post-footer a { color: #16725e; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.community-post-actions { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.community-text-action, .community-delete-action { min-height: 36px; border: 0; padding: 0 4px; color: #587466; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.community-delete-action { color: #a4463a; }
+.community-text-action:disabled, .community-delete-action:disabled { cursor: default; opacity: .65; }
+.community-empty { margin-top: 14px; padding: 34px 18px; color: #67766b; text-align: center; }
+.community-empty h2 { color: #34483b; font-size: 16px; font-weight: 650; }
+.community-empty p { margin-top: 7px; font-size: 12px; }
+.community-message { margin: 10px 0; border: 1px solid #cce4d4; border-radius: 10px; padding: 10px 12px; color: #245b45; background: #edf8f0; font-size: 12px; }
+.community-message-error { border-color: #edc9c2; color: #8a382e; background: #fff1ee; }
+.community-reports-panel { margin-top: 18px; }
+.community-report-list { display: grid; padding: 0 14px; }
+.community-report-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #edf1ed; padding: 12px 0; }
+.community-report-list li:last-child { border-bottom: 0; }
+.community-report-list li > div { display: grid; gap: 4px; min-width: 0; }
+.community-report-list li strong { overflow-wrap: anywhere; color: #34483b; font-size: 12px; }
+.community-report-list li span, .community-reports-empty { color: #76837a; font-size: 11px; }
+.community-reports-empty { padding: 18px; }
+.auth-community-link { display: inline-block; margin-top: 12px; color: #176f5a; font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.public-community-shell { min-height: 100vh; padding: 0 18px 36px; color: #202923; background: #f4f7f4; }
+.public-community-header { display: flex; max-width: 1120px; min-height: 66px; align-items: center; justify-content: space-between; margin: 0 auto; border-bottom: 1px solid #e0e9e2; }
+.public-community-brand { color: #26362e; font-size: 20px; font-weight: 750; letter-spacing: -.05em; text-decoration: none; }
+.public-community-brand span { color: #277e6c; }
+.public-community-content { max-width: 1120px; margin: 0 auto; }
+.community-ticker-static { transform: none; }
+html[data-theme="dark"] .community-announcement { border-color: #355744; color: #d5efdf; background: linear-gradient(100deg, #243a2e, #233a38 55%, #353526); }
+html[data-theme="dark"] .community-announcement-label { color: #f5fcf7; background: #26745f; }
+html[data-theme="dark"] .community-ticker-group > :is(a, button) { color: #c3ead5; }
+html[data-theme="dark"] .community-ticker-group > :is(a, button) span { color: #a9c5b2; }
+html[data-theme="dark"] .community-form > label, html[data-theme="dark"] .community-search-label { color: #dce8de; }
+html[data-theme="dark"] .community-form > label > span, html[data-theme="dark"] .community-form-footer p { color: #aab9ad; }
+html[data-theme="dark"] :is(.community-form input, .community-form select, .community-form textarea, .community-search-label input) { border-color: #3b4a3f; color: #e3ece4; background: #252e28; }
+html[data-theme="dark"] .community-form-footer, html[data-theme="dark"] .community-post-footer { border-color: #344137; }
+html[data-theme="dark"] .community-filter { border-color: #3b4a3f; color: #d2ded4; background: #252e28; }
+html[data-theme="dark"] .community-filter-active { border-color: #4d8064; color: #d5efdf; background: #29483b; }
+html[data-theme="dark"] .community-post-card h2, html[data-theme="dark"] .community-empty h2, html[data-theme="dark"] .community-report-list li strong { color: #e0eae1; }
+html[data-theme="dark"] .community-post-description { color: #c0ccc2; }
+html[data-theme="dark"] .community-post-top time, html[data-theme="dark"] .community-post-footer, html[data-theme="dark"] .community-reports-empty, html[data-theme="dark"] .community-empty p { color: #aab9ad; }
+html[data-theme="dark"] .community-post-footer strong { color: #c3ead5; }
+html[data-theme="dark"] .community-post-footer a { color: #83d0b1; }
+html[data-theme="dark"] .community-category { color: #c3ead5; background: #29483b; }
+html[data-theme="dark"] .community-category-gym, html[data-theme="dark"] .community-category-workout { color: #c7e1f4; background: #293d4a; }
+html[data-theme="dark"] .community-category-food { color: #f1d59d; background: #413722; }
+html[data-theme="dark"] .community-category-nutrition { color: #ded0f4; background: #382f49; }
+html[data-theme="dark"] .community-category-general { color: #d1ddd3; background: #303a32; }
+html[data-theme="dark"] .community-message { border-color: #3a5c44; color: #c9e9d0; background: #263b2b; }
+html[data-theme="dark"] .community-message-error { border-color: #68423c; color: #ffd0c8; background: #3b2927; }
+html[data-theme="dark"] .community-report-list li { border-color: #344137; }
+html[data-theme="dark"] .public-community-shell { color: #e8eee8; background: #151a17; }
+html[data-theme="dark"] .public-community-header { border-color: #303a33; }
+html[data-theme="dark"] .public-community-brand { color: #e0eae1; }
+html[data-theme="dark"] .public-community-brand span { color: #8fbea0; }
+html[data-theme="dark"] .auth-community-link { color: #83d0b1; }
+@media (prefers-reduced-motion: reduce) { .community-ticker-moving { animation: none; transform: none; } .community-ticker-viewport { overflow-x: auto; mask-image: none; } }
+@media (min-width: 640px) {
+  .community-page-heading { padding-bottom: 26px; }
+  .community-form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px; }
+  .community-form > label:nth-child(2), .community-form-footer { grid-column: 1 / -1; }
+  .community-filter-panel { grid-template-columns: minmax(220px, .8fr) minmax(0, 1.6fr); align-items: end; padding: 16px; }
+  .community-post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .community-post-card { padding: 18px; }
+}
+@media (max-width: 520px) {
+  .community-announcement { gap: 8px; padding: 0 9px; }
+  .community-announcement-label { padding: 5px 7px; font-size: 9px; }
+  .community-ticker-group > :is(a, button) { gap: 5px; margin-right: 30px; font-size: 11px; }
+  .community-ticker-group > :is(a, button) span { font-size: 10px; }
+  .community-share-button { width: 100%; }
+  .community-form-footer { align-items: stretch; flex-direction: column; }
+  .community-form-footer .button-primary { width: 100%; }
+  .community-report-list li { align-items: flex-start; flex-direction: column; }
+}
 .sync-gate-card { max-width: 520px; }
 .sync-gate-card .sync-choice-actions { display: grid; gap: 10px; margin-top: 20px; }
 .sync-gate-card .sync-choice-actions > button { width: 100%; min-height: 42px; }

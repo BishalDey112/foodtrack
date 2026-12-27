@@ -122,3 +122,28 @@ src/
   styles.css                     # Tailwind v4 import and responsive design styles
 supabase/migrations/             # PostgreSQL schema, indexes, trigger, and RLS policies
 ```
+
+## Public community feed
+
+The community feed has a public read-only page at `/community` and an authenticated submission/report flow inside FoodTrack. Posts are plain text; external links are limited to HTTP and HTTPS. Public queries return only post content and the contributor's chosen public display name. They do not return account email addresses or user UUIDs.
+
+Before using the feed, apply `supabase/migrations/20261227000100_foodtrack_community.sql` once in the Supabase Dashboard **SQL Editor**. It creates `community_posts`, `community_reports`, and a locked-down `community_admins` allowlist. The migration does not alter existing FoodTrack tables or RLS policies. Review the migration first; FoodTrack does not execute it automatically.
+
+### Configure the community administrator
+
+1. In Supabase Dashboard, open **Authentication → Users** and copy the UUID for your account.
+2. Open **SQL Editor → New query**. Replace `YOUR-AUTH-USER-UUID` below with that UUID and run the statement:
+
+   ```sql
+   insert into public.community_admins (user_id)
+   values ('YOUR-AUTH-USER-UUID'::uuid)
+   on conflict (user_id) do nothing;
+   ```
+
+Only one administrator row is allowed. Only the SQL Editor/database owner can change this allowlist; the browser has no insert, update, delete, or select permission on it. To replace the administrator, delete the existing row and insert your account's UUID. To remove it, run `delete from public.community_admins where user_id = 'YOUR-AUTH-USER-UUID'::uuid;` in SQL Editor.
+
+### Verify community RLS manually
+
+The migration grants anonymous and authenticated users post reads; authenticated users may insert posts and reports as their own session; only allowlisted administrators may read reports or delete posts. There are no post update or report delete privileges. A trigger overwrites the submitted user ID with `auth.uid()`, limits each account to five posts in ten minutes, and a unique constraint permits only one report per user/post pair.
+
+After applying the migration and configuring your account, verify the live project with two accounts: confirm signed-out `/community` can read posts; a regular account can submit/report but cannot delete or read report rows; the administrator can view reports and delete a post. These live RLS checks have not been run by the local automated tests, so do not treat administrator security as verified until those checks pass. Never add a service-role key to the frontend or `.env.local`.

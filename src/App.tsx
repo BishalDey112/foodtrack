@@ -17,8 +17,10 @@ import { useCloudSync } from './components/CloudSyncGate'
 import { diaryEntryToCloud } from './services/sync/mappers'
 import { useTheme } from './components/ThemeProvider'
 import PwaActions from './components/PwaActions'
+import CommunityAnnouncementBanner from './components/CommunityAnnouncementBanner'
+import CommunityFeed from './pages/CommunityFeed'
 
-type IconName = 'grid' | 'book' | 'plus' | 'activity' | 'clock' | 'leaf' | 'settings' | 'sun' | 'moon' | 'spark' | 'plate' | 'chart' | 'dumbbell' | 'arrow' | 'lock'
+type IconName = 'grid' | 'book' | 'plus' | 'activity' | 'clock' | 'leaf' | 'settings' | 'sun' | 'moon' | 'spark' | 'plate' | 'chart' | 'dumbbell' | 'arrow' | 'lock' | 'community'
 
 function Icon({ name, size = 20, className = '' }: { name: IconName; size?: number; className?: string }) {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const, className }
@@ -38,11 +40,12 @@ function Icon({ name, size = 20, className = '' }: { name: IconName; size?: numb
     dumbbell: <><path d="M6 9v6m12-6v6M3.5 10v4m17-4v4M6 12h12" /></>,
     arrow: <><path d="M5 12h14m-6-6 6 6-6 6" /></>,
     lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+    community: <><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" /><circle cx="10" cy="7" r="3.5" /><path d="M17 11a3 3 0 0 0 0-6m3 15v-1.5a3.5 3.5 0 0 0-2.5-3.35" /></>,
   }
   return <svg {...common}>{paths[name]}</svg>
 }
 
-type AppPage = 'Dashboard' | 'Add food' | 'Food database' | 'Food diary' | 'My Foods' | 'Recipe Builder' | 'Workouts' | 'History' | 'Settings'
+type AppPage = 'Dashboard' | 'Add food' | 'Food database' | 'Food diary' | 'My Foods' | 'Recipe Builder' | 'Workouts' | 'History' | 'Settings' | 'Community Feed'
 const sections: { label: string; icon: IconName; page?: AppPage }[] = [
   { label: 'Dashboard', icon: 'grid', page: 'Dashboard' },
   { label: 'Food diary', icon: 'book', page: 'Food diary' },
@@ -53,6 +56,7 @@ const sections: { label: string; icon: IconName; page?: AppPage }[] = [
   { label: 'My Foods', icon: 'plate', page: 'My Foods' },
   { label: 'Recipe Builder', icon: 'spark', page: 'Recipe Builder' },
   { label: 'Settings', icon: 'settings', page: 'Settings' },
+  { label: 'Community Feed', icon: 'community', page: 'Community Feed' },
 ]
 
 function Brand() {
@@ -126,7 +130,7 @@ function EmptyPanel({ icon, title, description }: { icon: IconName; title: strin
   )
 }
 
-function Dashboard({ today, todayKey, entries, workouts, onOpenDiary, onOpenWorkouts }: { today: string; todayKey: string; entries: FoodDiaryEntry[]; workouts: WorkoutEntry[]; onOpenDiary: () => void; onOpenWorkouts: () => void }) {
+function Dashboard({ today, todayKey, entries, workouts, onOpenDiary, onOpenWorkouts, onOpenCommunity }: { today: string; todayKey: string; entries: FoodDiaryEntry[]; workouts: WorkoutEntry[]; onOpenDiary: () => void; onOpenWorkouts: () => void; onOpenCommunity: () => void }) {
   const summary = summarizeDiary(entries)
   const isEmpty = entries.length === 0
   const todayWorkouts = workouts.filter((workout) => workout.date === todayKey)
@@ -134,6 +138,7 @@ function Dashboard({ today, todayKey, entries, workouts, onOpenDiary, onOpenWork
   const weeklyActivity = summarizeWorkouts(workouts, todayKey)
   return (
     <>
+          <CommunityAnnouncementBanner onOpenFeed={onOpenCommunity} />
           <section className="page-heading">
             <div>
               <p className="eyebrow">YOUR DAILY OVERVIEW</p>
@@ -224,7 +229,7 @@ function App() {
 
         <main className="dashboard-main">
           <div className="mobile-nav-wrap"><Navigation mobile activePage={activePage} onNavigate={setActivePage} /></div>
-          {activePage === 'Dashboard' ? <Dashboard today={today} todayKey={todayKey} entries={todayEntries} workouts={workouts} onOpenDiary={() => setActivePage('Food diary')} onOpenWorkouts={() => setActivePage('Workouts')} />
+          {activePage === 'Dashboard' ? <Dashboard today={today} todayKey={todayKey} entries={todayEntries} workouts={workouts} onOpenDiary={() => setActivePage('Food diary')} onOpenWorkouts={() => setActivePage('Workouts')} onOpenCommunity={() => setActivePage('Community Feed')} />
             : activePage === 'Food database' ? <FoodDatabase onAddToDiary={handleAddToDiary} />
               : activePage === 'Add food' ? <FoodDatabase title="Add food" onAddToDiary={handleAddToDiary} />
               : activePage === 'Food diary' ? <FoodDiary onTodayEntriesChange={setTodayEntries} />
@@ -232,7 +237,8 @@ function App() {
                   : activePage === 'Recipe Builder' ? <RecipeBuilder />
                     : activePage === 'Workouts' ? <Workouts entries={workouts} onEntriesChange={setWorkouts} />
                       : activePage === 'History' ? <History workouts={workouts} />
-                        : <Settings user={auth.user!} onLogout={auth.logout} onPreferencesChange={setPreferences} theme={theme.theme} onThemeChange={theme.setTheme} />}
+                        : activePage === 'Community Feed' ? <CommunityFeed />
+                          : <Settings user={auth.user!} onLogout={auth.logout} onPreferencesChange={setPreferences} theme={theme.theme} onThemeChange={theme.setTheme} />}
         </main>
       </div>
     </div>
