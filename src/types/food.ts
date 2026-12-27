@@ -1,5 +1,11 @@
 export const foodCategories = [
   'Bengali',
+  'Assamese',
+  'Northeast Indian',
+  'North Indian',
+  'South Indian',
+  'East Indian',
+  'West Indian',
   'Indian',
   'Rice and Grains',
   'Vegetables',
@@ -12,6 +18,8 @@ export const foodCategories = [
   'Beverages',
   'Nuts and Seeds',
   'Eggs',
+  'Bakery',
+  'Packaged Foods',
 ] as const
 
 export type FoodCategory = (typeof foodCategories)[number]

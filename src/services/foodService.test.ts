@@ -48,8 +48,16 @@ describe('nutrition calculator', () => {
 
 describe('food catalog and search', () => {
   it('includes all requested foods with estimated per-100 g nutrition', () => {
-    expect(foodCatalog).toHaveLength(58)
+    expect(foodCatalog).toHaveLength(185)
     expect(foodCatalog.every((food) => food.isEstimate && food.nutritionPer100g.caloriesKcal >= 0)).toBe(true)
+  })
+
+  it('keeps stable IDs unique across the expanded catalog', () => {
+    expect(new Set(foodCatalog.map((food) => food.id)).size).toBe(foodCatalog.length)
+    expect(new Set(foodCatalog.map((food) => food.name.trim().toLocaleLowerCase())).size).toBe(foodCatalog.length)
+    expect(foodCatalog.every((food) => food.name.trim() && food.preparationMethod && food.defaultServing.grams > 0
+      && Object.values(food.nutritionPer100g).every((value) => Number.isFinite(value) && value >= 0)
+      && food.nutritionReference.name && food.nutritionReference.url && food.nutritionReference.note)).toBe(true)
   })
 
   it('matches English names without case sensitivity', () => {
@@ -62,8 +70,12 @@ describe('food catalog and search', () => {
   })
 
   it('filters search results by category', () => {
-    expect(searchFoods(foodCatalog, '', 'Fruits').map((food) => food.id)).toEqual(['banana', 'apple', 'orange'])
+    expect(searchFoods(foodCatalog, '', 'Fruits').map((food) => food.id)).toEqual(['banana', 'apple', 'orange', 'mango-raw', 'guava-raw', 'papaya-raw', 'jackfruit-raw', 'pineapple-raw', 'dates-dry'])
     expect(searchFoods(foodCatalog, 'rice', 'Bengali').map((food) => food.id)).toContain('bhaat')
+    expect(searchFoods(foodCatalog, 'মাছৰ টেঙা', 'Assamese').map((food) => food.id)).toContain('masor-tenga')
+    expect(searchFoods(foodCatalog, 'খাৰ', 'Assamese').map((food) => food.id)).toContain('assam-khar')
+    expect(searchFoods(foodCatalog, 'ফুচকা', 'Bengali').map((food) => food.id)).toContain('puchka')
+    expect(searchFoods(foodCatalog, 'masala dosa', 'South Indian').map((food) => food.id)).toContain('masala-dosa')
   })
 
   it('returns an empty array when there are no matches', () => {
